@@ -1,0 +1,39 @@
+[package]
+name = "ruviz_examples"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+ruviz = { version = "0.16.0", features = ["3d"] }
+
+[[bin]]
+name = "complex_function"
+path = "src/complex_function.rs"
+
+[[bin]]
+name = "generate_3d_gallery"
+path = "src/generate_3d_gallery.rs"
+
+
+[[bin]]
+name = "doc_heatmap"
+path = "src/doc_heatmap.rs"
+
+
+[[bin]]
+name = "doc_line_plot"
+path = "src/doc_line_plot.rs"
+
+[[bin]]
+name = "scientific_showcase"
+path = "src/scientific_showcase.rs"
+
+[[bin]]
+name = "scientific_themes_showcase"
+path = "src/scientific_themes_showcase.rs"
+
+[[bin]]
+name = "doc_errorbar"
+path = "src/doc_errorbar.rs"
+
+
