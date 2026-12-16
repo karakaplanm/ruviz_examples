@@ -27,9 +27,8 @@ fn main() -> PlotResult<()> {
     let x_scatter_err: Vec<f64> = vec![0.15, 0.2, 0.1, 0.15, 0.2, 0.1, 0.15];
 
     Plot::new()
-        .title("Error Bars on Line and Scatter Plots")
-        .xlabel("X")
-        .ylabel("Y")
+        .xlabel("Experiment duration, sec.")
+        .ylabel("Arbitrary unit")
         .max_resolution(1920, 1440)
         // Line plot with Y error bars (modifier pattern) - NO markers
         .line(&x, &y_line)
@@ -54,9 +53,8 @@ fn main() -> PlotResult<()> {
     let y_standalone_err: Vec<f64> = vec![0.4, 0.5, 0.35, 0.6, 0.45, 0.5, 0.55];
 
     Plot::new()
-        .title("Standalone Error Bars")
-        .xlabel("X")
-        .ylabel("Y")
+        .xlabel("Experiment duration, sec.")
+        .ylabel("Arbitrary unit")
         .max_resolution(1920, 1440)
         .error_bars(&x, &y_standalone, &y_standalone_err)
         .label("Standalone")
@@ -74,9 +72,8 @@ fn main() -> PlotResult<()> {
     let y_upper: Vec<f64> = vec![0.5, 0.6, 0.4, 0.7, 0.5, 0.55, 0.6];
 
     Plot::new()
-        .title("Asymmetric Error Bars")
-        .xlabel("X")
-        .ylabel("Y")
+        .xlabel("Experiment duration, sec.")
+        .ylabel("Arbitrary unit")
         .max_resolution(1920, 1440)
         .line(&x, &y_asym)
         .with_yerr_asymmetric(&y_lower, &y_upper)
@@ -96,9 +93,8 @@ fn main() -> PlotResult<()> {
     let y_b_err: Vec<f64> = vec![0.3, 0.4, 0.35, 0.5, 0.4, 0.35, 0.45];
 
     Plot::new()
-        .title("Multiple Error Bar Series (Continuation)")
-        .xlabel("X")
-        .ylabel("Y")
+        .xlabel("Experiment duration, sec.")
+        .ylabel("Arbitrary unit")
         .max_resolution(1920, 1440)
         .legend_best()
         .error_bars(&x, &y_a, &y_a_err)
