@@ -1,3 +1,5 @@
+mod heatmap_style;
+
 use ruviz::core::LegendPosition;
 use ruviz::prelude::*;
 use ruviz::render::{Theme, ThemeVariant};
@@ -20,12 +22,13 @@ fn main() -> PlotResult<()> {
     // 1. IEEE Theme
     println!("Creating IEEE publication theme plot...");
     Plot::new()
-        .title("IEEE Publication Theme")
-        .xlabel("Angle (radians)")
-        .ylabel("Amplitude")
+        .size(heatmap_style::COLUMN_WIDTH_IN, heatmap_style::COLUMN_WIDTH_IN * 0.75)
+        .dpi(heatmap_style::PRINT_DPI)
+        .xlabel("X-Axis")
+        .ylabel("Y-Axis")
         .xlim(0.0, 2.0 * PI)
         .legend(LegendPosition::UpperRight)
-        .theme(Theme::ieee())
+        .theme(heatmap_style::axis_typography(Theme::ieee()))
         .line(&x, &y_sin)
         .label("sin(x)")
         .line(&x, &y_cos)
@@ -35,12 +38,13 @@ fn main() -> PlotResult<()> {
     // 2. Nature Journal Theme
     println!("Creating Nature journal theme plot...");
     Plot::new()
-        .title("Nature Journal Theme")
-        .xlabel("x")
-        .ylabel("exp(x/10)")
+        .size(heatmap_style::COLUMN_WIDTH_IN, heatmap_style::COLUMN_WIDTH_IN * 0.75)
+        .dpi(heatmap_style::PRINT_DPI)
+        .xlabel("X-Axis")
+        .ylabel("Y-Axis")
         .xlim(0.0, 2.0 * PI)
         .legend(LegendPosition::UpperRight)
-        .theme(Theme::nature())
+        .theme(heatmap_style::axis_typography(Theme::nature()))
         .scatter(&x, &y_exp)
         .label("exp(x/10)")
         .save("results/nature_theme_example.png")?;
@@ -51,10 +55,11 @@ fn main() -> PlotResult<()> {
     let values = vec![23.0, 45.0, 56.0, 78.0, 32.0];
 
     Plot::new()
-        .title("Presentation Theme")
-        .xlabel("Categories")
-        .ylabel("Values")
-        .theme(Theme::presentation())
+        .size(heatmap_style::COLUMN_WIDTH_IN, heatmap_style::COLUMN_WIDTH_IN * 0.75)
+        .dpi(heatmap_style::PRINT_DPI)
+        .xlabel("X-Axis")
+        .ylabel("Y-Axis")
+        .theme(heatmap_style::axis_typography(Theme::presentation()))
         .bar(&categories, &values)
         .save("results/presentation_theme_example.png")?;
 
@@ -66,11 +71,12 @@ fn main() -> PlotResult<()> {
     let y3: Vec<f64> = x_multi.iter().map(|&t| (t * 0.3).sin() * 0.7).collect();
 
     Plot::new()
-        .title("Paul Tol Accessibility Theme")
-        .xlabel("Time")
-        .ylabel("Signal")
+        .size(heatmap_style::COLUMN_WIDTH_IN, heatmap_style::COLUMN_WIDTH_IN * 0.75)
+        .dpi(heatmap_style::PRINT_DPI)
+        .xlabel("X-Axis")
+        .ylabel("Y-Axis")
         .legend(LegendPosition::UpperRight)
-        .theme(Theme::paul_tol())
+        .theme(heatmap_style::axis_typography(Theme::paul_tol()))
         .line(&x_multi, &y1)
         .label("Series 1")
         .line(&x_multi, &y2)
@@ -87,10 +93,11 @@ fn main() -> PlotResult<()> {
     hist_config.bins = Some(20);
 
     Plot::new()
-        .title("Scientific Color Palette - IEEE Theme")
-        .xlabel("Value")
-        .ylabel("Frequency")
-        .theme(Theme::ieee())
+        .size(heatmap_style::COLUMN_WIDTH_IN, heatmap_style::COLUMN_WIDTH_IN * 0.75)
+        .dpi(heatmap_style::PRINT_DPI)
+        .xlabel("X-Axis")
+        .ylabel("Y-Axis")
+        .theme(heatmap_style::axis_typography(Theme::ieee()))
         .histogram_with(&histogram_data, hist_config)
         .save("results/scientific_palette_histogram.png")?;
 
@@ -106,12 +113,13 @@ fn main() -> PlotResult<()> {
 
     for (name, variant) in themes {
         Plot::new()
-            .title(format!("{} Theme Comparison", name))
-            .xlabel("x")
-            .ylabel("y")
+            .size(heatmap_style::COLUMN_WIDTH_IN, heatmap_style::COLUMN_WIDTH_IN * 0.75)
+            .dpi(heatmap_style::PRINT_DPI)
+            .xlabel("X-Axis")
+            .ylabel("Y-Axis")
             .xlim(0.0, 2.0 * PI)
             .legend(LegendPosition::UpperRight)
-            .theme(variant.to_theme())
+            .theme(heatmap_style::axis_typography(variant.to_theme()))
             .line(&x, &y_sin)
             .label("sin(x)")
             .line(&x, &y_cos)

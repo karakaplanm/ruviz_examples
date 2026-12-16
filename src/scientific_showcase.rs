@@ -1,3 +1,5 @@
+mod heatmap_style;
+
 use ruviz::prelude::*;
 use std::time::Instant;
 
@@ -61,53 +63,59 @@ fn main() -> PlotResult<()> {
     println!("Creating publication-quality subplot figure...");
     let subplot_start = Instant::now();
 
+    // The subplot canvas is specified in pixels at Ruviz's 100 DPI reference size.
+    let figure_width = (heatmap_style::COLUMN_WIDTH_IN * 100.0).round() as u32;
+    let figure_height = 405;
+    let margin = 0.02;
+    let spacing = 0.04;
+    let grid = GridSpec::new(2, 2).with_hspace(spacing).with_wspace(spacing);
+    let panel = grid.subplot_rect(0, figure_width, figure_height, margin, 0.0)?;
+    let panel_scale = (panel.width().min(panel.height()) / 300.0).clamp(0.35, 1.0);
+    let panel_theme = || heatmap_style::axis_typography_at_scale(Theme::seaborn(), panel_scale);
+
     let plot_a: Plot = Plot::new()
-        .title("A) Experimental Time Series")
-        .xlabel("Time (seconds)")
-        .ylabel("Signal Amplitude")
-        .theme(Theme::seaborn())
+        .xlabel("X-Axis")
+        .ylabel("Y-Axis")
+        .theme(panel_theme())
         .line(&time, &signal)
         .into();
 
     let plot_b: Plot = Plot::new()
-        .title("B) Variable Correlation Analysis")
-        .xlabel("Independent Variable")
-        .ylabel("Dependent Variable")
-        .theme(Theme::seaborn())
+        .xlabel("X-Axis")
+        .ylabel("Y-Axis")
+        .theme(panel_theme())
         .xlim(-0.5, 10.5)
         .ylim(0.0, 28.0)
         .scatter(&x_values, &y_values)
         .into();
 
     let plot_c: Plot = Plot::new()
-        .title("C) Data Distribution Histogram")
-        .xlabel("Value Bins")
-        .ylabel("Frequency")
-        .theme(Theme::seaborn())
+        .xlabel("X-Axis")
+        .ylabel("Y-Axis")
+        .theme(panel_theme())
+        .major_ticks_x(4)
         .ylim(0.0, 550.0)
         .histogram(&distribution)
         .into();
 
     let plot_d: Plot = Plot::new()
-        .title("D) Distribution Summary")
-        .xlabel("Sample")
-        .ylabel("Measured Value")
-        .theme(Theme::seaborn())
+        .xlabel("X-Axis")
+        .ylabel("Y-Axis")
+        .theme(panel_theme())
         .ylim(4.5, 11.5)
         .boxplot(&group1)
         .into();
 
-    let figure = SubplotFigure::new(2, 2, 1600, 1200)?
-        .suptitle("Scientific Data Analysis - Multi-Panel Figure")
-        .suptitle_font_size(18.0)
-        .hspace(0.1)
-        .wspace(0.1)
+    let figure = SubplotFigure::new(2, 2, figure_width, figure_height)?
+        .margin(margin)
+        .hspace(spacing)
+        .wspace(spacing)
         .subplot(0, 0, plot_a)?
         .subplot(0, 1, plot_b)?
         .subplot(1, 0, plot_c)?
         .subplot(1, 1, plot_d)?;
 
-    figure.save("results/scientific_analysis_figure.png")?;
+    figure.save_with_dpi("results/scientific_analysis_figure.png", heatmap_style::PRINT_DPI as f32)?;
 
     let subplot_time = subplot_start.elapsed();
     println!("Scientific figure completed in {:?}", subplot_time);
@@ -116,29 +124,29 @@ fn main() -> PlotResult<()> {
     println!("\nCreating detailed individual plots...");
 
     Plot::new()
-        .title("High-Resolution Experimental Time Series Analysis")
-        .xlabel("Time (seconds)")
-        .ylabel("Signal Amplitude (arbitrary units)")
-        .size_px(1400, 800)
-        .theme(Theme::seaborn())
+        .xlabel("X-Axis")
+        .ylabel("Y-Axis")
+        .size(heatmap_style::COLUMN_WIDTH_IN, heatmap_style::COLUMN_WIDTH_IN * 800.0 / 1400.0)
+        .dpi(heatmap_style::PRINT_DPI)
+        .theme(heatmap_style::axis_typography(Theme::seaborn()))
         .line(&time, &signal)
         .save("results/detailed_timeseries.png")?;
 
     Plot::new()
-        .title("Correlation Analysis with Statistical Significance")
-        .xlabel("Independent Variable (normalized units)")
-        .ylabel("Dependent Variable (measured response)")
-        .size_px(1200, 1000)
-        .theme(Theme::seaborn())
+        .xlabel("X-Axis")
+        .ylabel("Y-Axis")
+        .size(heatmap_style::COLUMN_WIDTH_IN, heatmap_style::COLUMN_WIDTH_IN * 1000.0 / 1200.0)
+        .dpi(heatmap_style::PRINT_DPI)
+        .theme(heatmap_style::axis_typography(Theme::seaborn()))
         .scatter(&x_values, &y_values)
         .save("results/detailed_correlation.png")?;
 
     Plot::new()
-        .title("Statistical Distribution Analysis")
-        .xlabel("Measurement Values")
-        .ylabel("Frequency Count")
-        .size_px(1200, 800)
-        .theme(Theme::seaborn())
+        .xlabel("X-Axis")
+        .ylabel("Y-Axis")
+        .size(heatmap_style::COLUMN_WIDTH_IN, heatmap_style::COLUMN_WIDTH_IN * 800.0 / 1200.0)
+        .dpi(heatmap_style::PRINT_DPI)
+        .theme(heatmap_style::axis_typography(Theme::seaborn()))
         .histogram(&distribution)
         .save("results/detailed_distribution.png")?;
 

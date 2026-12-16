@@ -12,6 +12,8 @@
 //! as it matches the mental model from matplotlib/plotly where error bars are properties
 //! of data series.
 
+mod heatmap_style;
+
 use ruviz::prelude::*;
 
 fn main() -> PlotResult<()> {
@@ -26,10 +28,11 @@ fn main() -> PlotResult<()> {
     let y_scatter_err: Vec<f64> = vec![0.25, 0.35, 0.3, 0.4, 0.35, 0.3, 0.4];
     let x_scatter_err: Vec<f64> = vec![0.15, 0.2, 0.1, 0.15, 0.2, 0.1, 0.15];
 
-    Plot::new()
-        .xlabel("Experiment duration, sec.")
-        .ylabel("Arbitrary unit")
-        .max_resolution(1920, 1440)
+    Plot::with_theme(heatmap_style::axis_typography(Default::default()))
+        .xlabel("X-Axis")
+        .ylabel("Y-Axis")
+        .size(heatmap_style::COLUMN_WIDTH_IN, heatmap_style::COLUMN_WIDTH_IN * 0.75)
+        .dpi(heatmap_style::PRINT_DPI)
         // Line plot with Y error bars (modifier pattern) - NO markers
         .line(&x, &y_line)
         .with_yerr(&y_line_err)
@@ -52,10 +55,11 @@ fn main() -> PlotResult<()> {
     let y_standalone: Vec<f64> = vec![3.0, 4.2, 4.8, 5.5, 6.8, 7.2, 8.5];
     let y_standalone_err: Vec<f64> = vec![0.4, 0.5, 0.35, 0.6, 0.45, 0.5, 0.55];
 
-    Plot::new()
-        .xlabel("Experiment duration, sec.")
-        .ylabel("Arbitrary unit")
-        .max_resolution(1920, 1440)
+    Plot::with_theme(heatmap_style::axis_typography(Default::default()))
+        .xlabel("X-Axis")
+        .ylabel("Y-Axis")
+        .size(heatmap_style::COLUMN_WIDTH_IN, heatmap_style::COLUMN_WIDTH_IN * 0.75)
+        .dpi(heatmap_style::PRINT_DPI)
         .error_bars(&x, &y_standalone, &y_standalone_err)
         .label("Standalone")
         .color(Color::from_palette(2))
@@ -71,10 +75,11 @@ fn main() -> PlotResult<()> {
     let y_lower: Vec<f64> = vec![0.2, 0.3, 0.2, 0.4, 0.3, 0.25, 0.35];
     let y_upper: Vec<f64> = vec![0.5, 0.6, 0.4, 0.7, 0.5, 0.55, 0.6];
 
-    Plot::new()
-        .xlabel("Experiment duration, sec.")
-        .ylabel("Arbitrary unit")
-        .max_resolution(1920, 1440)
+    Plot::with_theme(heatmap_style::axis_typography(Default::default()))
+        .xlabel("X-Axis")
+        .ylabel("Y-Axis")
+        .size(heatmap_style::COLUMN_WIDTH_IN, heatmap_style::COLUMN_WIDTH_IN * 0.75)
+        .dpi(heatmap_style::PRINT_DPI)
         .line(&x, &y_asym)
         .with_yerr_asymmetric(&y_lower, &y_upper)
         .label("Asymmetric Errors")
@@ -92,10 +97,11 @@ fn main() -> PlotResult<()> {
     let y_b: Vec<f64> = vec![1.5, 2.5, 3.0, 3.8, 5.0, 5.5, 6.8];
     let y_b_err: Vec<f64> = vec![0.3, 0.4, 0.35, 0.5, 0.4, 0.35, 0.45];
 
-    Plot::new()
-        .xlabel("Experiment duration, sec.")
-        .ylabel("Arbitrary unit")
-        .max_resolution(1920, 1440)
+    Plot::with_theme(heatmap_style::axis_typography(Default::default()))
+        .xlabel("X-Axis")
+        .ylabel("Y-Axis")
+        .size(heatmap_style::COLUMN_WIDTH_IN, heatmap_style::COLUMN_WIDTH_IN * 0.75)
+        .dpi(heatmap_style::PRINT_DPI)
         .legend_best()
         .error_bars(&x, &y_a, &y_a_err)
         .label("Dataset A")

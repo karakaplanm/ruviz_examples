@@ -1,5 +1,7 @@
 //! Generate deterministic fixed-camera images for the 3D gallery and goldens.
 
+mod heatmap_style;
+
 use std::path::Path;
 
 use ruviz::prelude::*;
@@ -18,13 +20,13 @@ pub const THREE_D_GALLERY_FIXTURES: [&str; 8] = [
     "surface3d_perspective.png",
 ];
 
-const FIGURE_WIDTH_IN: f32 = 6.4;
-const FIGURE_HEIGHT_IN: f32 = 4.8;
-const FIGURE_DPI: u32 = 100;
+const FIGURE_WIDTH_IN: f32 = heatmap_style::COLUMN_WIDTH_IN;
+const FIGURE_HEIGHT_IN: f32 = FIGURE_WIDTH_IN * 0.83;
+const FIGURE_DPI: u32 = heatmap_style::PRINT_DPI;
 
 fn stable_theme(mut theme: Theme) -> Theme {
     theme.font_family = GOLDEN_FONT_FAMILY.to_string();
-    theme
+    heatmap_style::axis_typography(theme)
 }
 
 fn register_golden_font() -> ruviz::core::Result<()> {
@@ -70,10 +72,9 @@ fn configure_surface(
     camera: Camera3D,
 ) -> Surface3DBuilder {
     surface(x, y, z)
-        .title("Damped radial surface")
-        .xlabel("x")
-        .ylabel("y")
-        .zlabel("height")
+        .xlabel("X-Axis")
+        .ylabel("Y-Axis")
+        .zlabel("Z-Axis")
         .cmap(ColorMap::viridis())
         .shading(SurfaceShading::Smooth)
         .sampling(SurfaceSampling::Full)
@@ -107,10 +108,9 @@ pub fn generate_three_d_gallery(output_directory: &Path) -> ruviz::core::Result<
         .color(Color::from_rgb(230, 159, 0))
         .marker(MarkerStyle::Diamond)
         .marker_size(6.0)
-        .title("Orthographic scatter")
-        .xlabel("x")
-        .ylabel("y")
-        .zlabel("z")
+        .xlabel("X-Axis")
+        .ylabel("Y-Axis")
+        .zlabel("Z-Axis")
         .theme(stable_theme(Theme::light()))
         .camera(base_camera())
         .size(FIGURE_WIDTH_IN, FIGURE_HEIGHT_IN)
@@ -129,10 +129,9 @@ pub fn generate_three_d_gallery(output_directory: &Path) -> ruviz::core::Result<
     line3d(&line_x, &line_y, &line_z)
         .color(Color::from_rgb(0, 114, 178))
         .line_width(2.0)
-        .title("Perspective helix")
-        .xlabel("x")
-        .ylabel("y")
-        .zlabel("z")
+        .xlabel("X-Axis")
+        .ylabel("Y-Axis")
+        .zlabel("Z-Axis")
         .theme(stable_theme(Theme::light()))
         .camera(
             Camera3D::default()
@@ -156,10 +155,9 @@ pub fn generate_three_d_gallery(output_directory: &Path) -> ruviz::core::Result<
     .save(output_path(output_directory, "surface3d.png"))?;
 
     wireframe(&surface_x, &surface_y, &surface_z)
-        .title("Regular-grid wireframe")
-        .xlabel("x")
-        .ylabel("y")
-        .zlabel("height")
+        .xlabel("X-Axis")
+        .ylabel("Y-Axis")
+        .zlabel("Z-Axis")
         .color(Color::from_rgb(0, 114, 178))
         .line_width(0.8)
         .sampling(SurfaceSampling::MaxGrid {
@@ -185,7 +183,7 @@ pub fn generate_three_d_gallery(output_directory: &Path) -> ruviz::core::Result<
         Theme::dark(),
         base_camera(),
     )
-    .title("Dark theme surface")
+
     .cmap(ColorMap::plasma())
     .save(output_path(output_directory, "surface3d_dark.png"))?;
 
@@ -196,7 +194,7 @@ pub fn generate_three_d_gallery(output_directory: &Path) -> ruviz::core::Result<
         Theme::publication(),
         base_camera(),
     )
-    .title("Publication theme surface")
+
     .cmap(ColorMap::coolwarm())
     .save(output_path(output_directory, "surface3d_publication.png"))?;
 
@@ -211,7 +209,6 @@ pub fn generate_three_d_gallery(output_directory: &Path) -> ruviz::core::Result<
             .axis_aspect(AxisAspect3D::Equal)
             .orthographic(),
     )
-    .title("High-elevation orthographic view")
     .save(output_path(output_directory, "surface3d_high_view.png"))?;
 
     configure_surface(
@@ -225,7 +222,6 @@ pub fn generate_three_d_gallery(output_directory: &Path) -> ruviz::core::Result<
             .axis_aspect(AxisAspect3D::Equal)
             .perspective_deg(40.0),
     )
-    .title("Perspective surface view")
     .save(output_path(output_directory, "surface3d_perspective.png"))?;
 
     Ok(())

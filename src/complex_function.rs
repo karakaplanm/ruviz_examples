@@ -4,6 +4,8 @@
 //! Both previews are generated from an explicit 320 × 320 source grid. Export
 //! DPI changes the rendered output, without evaluating the function again.
 
+mod heatmap_style;
+
 use ruviz::prelude::*;
 use std::f64::consts::{PI, TAU};
 use std::path::Path;
@@ -67,12 +69,12 @@ fn domain_color(x: f64, y: f64) -> Color {
     Color::from_rgba(byte(r), byte(g), byte(b), 255)
 }
 
-fn base_plot(title: &str) -> Plot {
-    Plot::with_theme(Theme::publication())
-        .size_px(900, 800)
-        .title(title)
-        .xlabel("Re(s)")
-        .ylabel("Im(s)")
+fn base_plot() -> Plot {
+    Plot::with_theme(heatmap_style::axis_typography(Theme::publication()))
+        .size(heatmap_style::COLUMN_WIDTH_IN, heatmap_style::COLUMN_WIDTH_IN * 800.0 / 900.0)
+        .dpi(heatmap_style::PRINT_DPI)
+        .xlabel("X-Axis")
+        .ylabel("Y-Axis")
         .xlim(EXTENT.0, EXTENT.1)
         .ylim(EXTENT.2, EXTENT.3)
         .aspect_equal()
@@ -100,15 +102,15 @@ fn overlays(plot: Plot, circle_color: Color, pole_color: Color) -> Plot {
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     std::fs::create_dir_all(OUTPUT_DIR)?;
 
-    let magnitude = base_plot("Butterworth magnitude |H(s)|")
+    let magnitude = base_plot()
         .heatmap_fn(SOURCE_SIZE, SOURCE_SIZE, EXTENT, clipped_magnitude)
         .cmap("gray")
         .value_scale(AxisScale::Log)
         .vmin(MIN_MAGNITUDE)
         .vmax(MAX_MAGNITUDE)
         .colorbar_label("|H(s)| · logarithmic scale")
-        .colorbar_tick_font_size(10.0)
-        .colorbar_label_font_size(11.0)
+        .colorbar_tick_font_size(heatmap_style::TICK_LABEL_PT)
+        .colorbar_label_font_size(heatmap_style::AXIS_LABEL_PT)
         .into_plot();
     let magnitude = overlays(
         magnitude,
@@ -119,7 +121,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     magnitude.save(&magnitude_path)?;
     println!("Generated {}", magnitude_path.display());
 
-    let domain = base_plot("Butterworth phase and magnitude")
+    let domain = base_plot()
         .image_fn(SOURCE_SIZE, SOURCE_SIZE, EXTENT, domain_color)
         .interpolation(ImageInterpolation::Bilinear)
         .into_plot();
